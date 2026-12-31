@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Medir sons</title></head><body>
+<script type="module">
+  import { medir, renderizar, wav } from './medir.js';
+  window.medirSom = async (nome, p, dur, op = {}) => {
+    const r = await renderizar(nome, p, dur, op);
+    const m = medir(r.buf);
+    return { ...m, dur: r.dur, wav: op.wav === false ? '' : wav(r.buf, m.fim) };
+  };
+  window.pronto = true;
+</script></body></html>

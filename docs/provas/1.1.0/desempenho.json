@@ -1,0 +1,219 @@
+{
+ "cargaDaMaquina": [
+  229.6,
+  219.5,
+  227.4
+ ],
+ "medidas": [
+  {
+   "tela": "celular 390x844@2 freado 4x",
+   "caso": "h1",
+   "fps": 60.3,
+   "p95ms": 18.5,
+   "piorMs": 20.8,
+   "desenhoMs": 1.58,
+   "particulas": 52,
+   "qualidade": 1
+  },
+  {
+   "tela": "celular 390x844@2 freado 4x",
+   "caso": "h4",
+   "fps": 58.6,
+   "p95ms": 22.1,
+   "piorMs": 26.2,
+   "desenhoMs": 2.37,
+   "particulas": 245,
+   "qualidade": 1
+  },
+  {
+   "tela": "celular 390x844@2 freado 4x",
+   "caso": "v4",
+   "fps": 60.3,
+   "p95ms": 20.2,
+   "piorMs": 26.1,
+   "desenhoMs": 2.77,
+   "particulas": 244,
+   "qualidade": 1
+  },
+  {
+   "tela": "celular 390x844@2 freado 4x",
+   "caso": "x4",
+   "fps": 58.4,
+   "p95ms": 21.4,
+   "piorMs": 38.3,
+   "desenhoMs": 2.57,
+   "particulas": 217,
+   "qualidade": 1
+  },
+  {
+   "tela": "celular 390x844@2 freado 4x",
+   "caso": "limpo-x",
+   "fps": 53.5,
+   "p95ms": 30.5,
+   "piorMs": 33.4,
+   "desenhoMs": 2.79,
+   "particulas": 244,
+   "qualidade": 1
+  },
+  {
+   "tela": "celular 390x844@2 freado 4x",
+   "caso": "combo8-x4",
+   "fps": 54.7,
+   "p95ms": 27.3,
+   "piorMs": 31.5,
+   "desenhoMs": 2.6,
+   "particulas": 237,
+   "qualidade": 1
+  },
+  {
+   "tela": "celular 390x844@2 freado 4x",
+   "caso": "combo12",
+   "fps": 57.1,
+   "p95ms": 24.7,
+   "piorMs": 28.5,
+   "desenhoMs": 2.1,
+   "particulas": 74,
+   "qualidade": 1
+  },
+  {
+   "tela": "celular 390x844@2 freado 6x",
+   "caso": "h1",
+   "fps": 59.3,
+   "p95ms": 19.2,
+   "piorMs": 30.4,
+   "desenhoMs": 2.61,
+   "particulas": 52,
+   "qualidade": 1
+  },
+  {
+   "tela": "celular 390x844@2 freado 6x",
+   "caso": "h4",
+   "fps": 54.1,
+   "p95ms": 27.8,
+   "piorMs": 32.6,
+   "desenhoMs": 3.88,
+   "particulas": 244,
+   "qualidade": 1
+  },
+  {
+   "tela": "celular 390x844@2 freado 6x",
+   "caso": "v4",
+   "fps": 53.8,
+   "p95ms": 33.9,
+   "piorMs": 40.4,
+   "desenhoMs": 3.82,
+   "particulas": 244,
+   "qualidade": 1
+  },
+  {
+   "tela": "celular 390x844@2 freado 6x",
+   "caso": "x4",
+   "fps": 52.7,
+   "p95ms": 33.5,
+   "piorMs": 36.4,
+   "desenhoMs": 3.62,
+   "particulas": 217,
+   "qualidade": 1
+  },
+  {
+   "tela": "celular 390x844@2 freado 6x",
+   "caso": "limpo-x",
+   "fps": 44.8,
+   "p95ms": 42.1,
+   "piorMs": 48.7,
+   "desenhoMs": 4.03,
+   "particulas": 244,
+   "qualidade": 0
+  },
+  {
+   "tela": "celular 390x844@2 freado 6x",
+   "caso": "combo8-x4",
+   "fps": 43.8,
+   "p95ms": 47.9,
+   "piorMs": 74.7,
+   "desenhoMs": 4,
+   "particulas": 146,
+   "qualidade": 0
+  },
+  {
+   "tela": "celular 390x844@2 freado 6x",
+   "caso": "combo12",
+   "fps": 50.5,
+   "p95ms": 35.4,
+   "piorMs": 46.1,
+   "desenhoMs": 3.19,
+   "particulas": 47,
+   "qualidade": 0
+  },
+  {
+   "tela": "computador 1280x720",
+   "caso": "h1",
+   "fps": 60,
+   "p95ms": 18,
+   "piorMs": 18.7,
+   "desenhoMs": 0.4,
+   "particulas": 71,
+   "qualidade": 2
+  },
+  {
+   "tela": "computador 1280x720",
+   "caso": "h4",
+   "fps": 60,
+   "p95ms": 17.6,
+   "piorMs": 19.5,
+   "desenhoMs": 0.63,
+   "particulas": 371,
+   "qualidade": 2
+  },
+  {
+   "tela": "computador 1280x720",
+   "caso": "v4",
+   "fps": 60,
+   "p95ms": 17.9,
+   "piorMs": 18.1,
+   "desenhoMs": 0.61,
+   "particulas": 369,
+   "qualidade": 2
+  },
+  {
+   "tela": "computador 1280x720",
+   "caso": "x4",
+   "fps": 60,
+   "p95ms": 17.7,
+   "piorMs": 18.3,
+   "desenhoMs": 0.55,
+   "particulas": 284,
+   "qualidade": 2
+  },
+  {
+   "tela": "computador 1280x720",
+   "caso": "limpo-x",
+   "fps": 60,
+   "p95ms": 18.1,
+   "piorMs": 18.8,
+   "desenhoMs": 0.66,
+   "particulas": 338,
+   "qualidade": 2
+  },
+  {
+   "tela": "computador 1280x720",
+   "caso": "combo8-x4",
+   "fps": 59.9,
+   "p95ms": 17.8,
+   "piorMs": 18.9,
+   "desenhoMs": 0.76,
+   "particulas": 314,
+   "qualidade": 2
+  },
+  {
+   "tela": "computador 1280x720",
+   "caso": "combo12",
+   "fps": 60,
+   "p95ms": 17.7,
+   "piorMs": 18.8,
+   "desenhoMs": 0.59,
+   "particulas": 105,
+   "qualidade": 2
+  }
+ ]
+}

@@ -9,11 +9,22 @@
 //   await c.avaliar('1 + 1');  await c.clicar(195, 600);  await c.tecla('Escape');
 //   const png = await c.print();  await c.fechar();
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 export const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Uma porta TCP livre (outras ferramentas e outros Chromes rodam na mesma maquina). @returns {Promise<number>} */
+export const portaLivre = () => new Promise((ok, falha) => {
+  const s = createServer();
+  s.on('error', falha);
+  s.listen(0, '127.0.0.1', () => {
+    const p = /** @type {any} */ (s.address()).port;
+    s.close(() => ok(p));
+  });
+});
 
 export const CHROME = [
   process.env.CHROME,

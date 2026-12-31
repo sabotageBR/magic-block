@@ -142,3 +142,19 @@ test('empacotar (californiagames): a camada e a tag de sempre, sem a pasta porta
     rmSync(pasta, { recursive: true, force: true });
   }
 });
+
+test('empacotar: a demonstracao, os testes e as provas ficam fora das duas builds', () => {
+  for (const alvo of ['californiagames', 'y8']) {
+    const pasta = mkdtempSync(join(tmpdir(), 'magicblock-demo-'));
+    try {
+      const m = montar(alvo, { arvore: pasta });
+      assert.deepEqual(m.falhas, [], alvo);
+      for (const f of m.arquivos) assert.ok(!/\/(demo|docs|test|tools|modelos)\//.test(f.slice(pasta.length)), `${alvo}: ${f}`);
+      assert.ok(!/demo/.test(readFileSync(join(pasta, 'index.html'), 'utf8')), alvo);
+      // as pecas novas do premio estao nas duas
+      for (const f of ['src/jogo/jogada.js', 'src/som/premio.js', 'src/render/explosoes.js', 'src/render/luzes.js', 'src/render/letreiro.js']) assert.ok(existsSync(join(pasta, f)), `${alvo}: ${f}`);
+    } finally {
+      rmSync(pasta, { recursive: true, force: true });
+    }
+  }
+});

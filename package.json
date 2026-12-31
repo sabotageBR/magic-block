@@ -1,6 +1,6 @@
 {
   "name": "magic-block",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Magic Block: quebra-cabeca de blocos no espaco (encaixar pecas, girar com um toque, limpar linhas e colunas, estrelas cadentes valem x2) em HTML + JavaScript puro, para o californiagames.io e a Y8.",
   "type": "module",
@@ -9,6 +9,8 @@
     "servir": "node tools/servir.mjs",
     "lan": "node tools/servir.mjs --lan",
     "sons": "node tools/sons.mjs",
+    "sons:provas": "node tools/sons.mjs --pasta=docs/provas/som",
+    "provar:jogadas": "node tools/provar-jogadas.mjs --pasta=docs/provas/1.1.0",
     "empacotar": "npm test && node tools/empacotar.mjs",
     "empacotar:y8": "npm test && node tools/empacotar.mjs --alvo=y8",
     "provar:y8": "node tools/provar-y8.mjs",

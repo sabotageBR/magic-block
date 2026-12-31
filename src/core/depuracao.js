@@ -12,12 +12,13 @@
 //   ?lang=pt           forca o idioma (pt, en, es)
 //   ?semhud            esconde o botao de pausa e o placar (arte)
 //   ?debug             fps e ms do desenho no canto
+//   ?demo              nao grava nada (a demonstracao ?demo=som e de demo/som.js, injetada por tools/servir.mjs)
 // Em todo endereco local o jogo tambem expoe window.__jogo (os roteiros de prova e de midia o usam).
 
 export function lerDepuracao() {
   const base = {
     local: false, ganchos: false, semente: 0, novo: false, pre: 0, auto: false, ruido: 0, fixo: false,
-    filme: 0, dur: 9000, larg: 360, semAnuncio: false, semTutorial: false, lang: '', semHud: false, debug: false,
+    filme: 0, dur: 9000, larg: 360, semAnuncio: false, semTutorial: false, lang: '', semHud: false, debug: false, semSalvar: false,
   };
   let local = false;
   try {
@@ -42,8 +43,9 @@ export function lerDepuracao() {
     filme,
     dur: Math.max(500, num('dur', 9000)),
     larg: Math.max(120, num('larg', 360)),
-    semAnuncio: q.has('semanuncio') || filme > 0,
-    semTutorial: q.has('semtutorial') || q.has('auto') || q.has('fixo') || filme > 0,
+    semAnuncio: q.has('semanuncio') || q.has('demo') || filme > 0,
+    semTutorial: q.has('semtutorial') || q.has('auto') || q.has('fixo') || q.has('demo') || filme > 0,
+    semSalvar: q.has('demo'),
     lang: q.get('lang') || '',
     semHud: q.has('semhud'),
     debug: q.has('debug'),

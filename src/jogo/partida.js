@@ -3,7 +3,8 @@
 //
 // Cada acao devolve uma lista de eventos para a cena animar e o som tocar:
 //   colocou   { slot, peca, cels: indices, cor }
-//   limpou    { grupos: [{ tipo, k, cels, pura }], cels: [{ i, cor }], k, pontos, seq, dobro, puras, origem }
+//   limpou    { grupos: [{ tipo, k, cels, pura }], cels: [{ i, cor }], k, pontos, seq, secas, dobro, puras, origem }
+//             secas = jogadas sem limpar desde a limpeza anterior (src/jogo/jogada.js classifica)
 //   sequencia { seq }                 a sequencia subiu (combo)
 //   quebrou   { seq }                 a sequencia acabou
 //   mana      { mana }                o orbe mudou
@@ -219,6 +220,7 @@ function limpar(E, ev, pontuar, origem) {
   let pontos = 0;
   let dobro = false;
   const puras = grupos.filter((g) => g.pura).length;
+  const secas = E.semLimpar;
   if (pontuar) {
     E.seq++;
     if (E.seq > E.melhorSeq) E.melhorSeq = E.seq;
@@ -241,7 +243,7 @@ function limpar(E, ev, pontuar, origem) {
     }
   }
   const cels = remover(E, todas, ev);
-  ev.push({ tipo: 'limpou', grupos, cels, k, pontos, seq: pontuar ? E.seq : 0, dobro, puras, origem });
+  ev.push({ tipo: 'limpou', grupos, cels, k, pontos, seq: pontuar ? E.seq : 0, secas, dobro, puras, origem });
   if (pontuar && E.seq >= 2) ev.push({ tipo: 'sequencia', seq: E.seq });
   if (pontuar && t.cor.every((c) => c === VAZIO)) {
     const bonus = PONTOS_PERFEITO * Math.max(1, E.seq);

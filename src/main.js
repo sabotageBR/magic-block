@@ -28,10 +28,12 @@ import { criarCena } from './render/cena.js';
 import { casaEm, dentro, vagaEm } from './render/layout.js';
 import tema from './render/tema.js';
 import { SONS } from './som/galaxia.js';
+import { instanteCombo } from './som/premio.js';
 import { criarMusica } from './som/musica.js';
 import { TEXTOS, texto } from './i18n/textos.js';
 import { colocar, criarPartida, girar, podeReviver, restaurarPartida, reviver, serializarPartida, slotCabe } from './jogo/partida.js';
 import { MEC_JOGO } from './jogo/regras.js';
+import { classificar, vibracao } from './jogo/jogada.js';
 import { lugares, previa } from './jogo/tabuleiro.js';
 import { limites } from './jogo/formas.js';
 import { aplicarJogada, escolherJogada } from './jogo/bot.js';
@@ -60,7 +62,8 @@ const idiomaAgora = () => escolherIdioma(dep.lang, portal.idioma);
 let lang = idiomaAgora();
 const T = (/** @type {string} */ k) => texto(lang, k);
 
-const armazem = criarArmazem();
+// na demonstracao (?demo, so local) nada e gravado: o recorde e a partida de verdade ficam como estavam
+const armazem = criarArmazem(dep.semSalvar ? { obterLs: () => null } : {});
 const prefs = { efeitos: true, musica: true, vibracao: true, ...(armazem.ler('prefs', {}) || {}) };
 const salvarPrefs = () => armazem.gravar('prefs', prefs);
 const toque = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
@@ -72,6 +75,13 @@ const canvas = /** @type {HTMLCanvasElement} */ ($('tela'));
 const palco = $('palco');
 const cena = criarCena(canvas);
 cena.definirTema(tema);
+// quem pede menos movimento no sistema recebe o premio sem coice, riscos do ceu e clarao forte
+const menosMovimento = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+cena.definirMenosMovimento(!!(menosMovimento && menosMovimento.matches));
+if (menosMovimento && menosMovimento.addEventListener) menosMovimento.addEventListener('change', (e) => cena.definirMenosMovimento(e.matches));
+/** orcamento das explosoes: 2 no desktop, 1 no toque; cai sozinho se o aparelho nao aguenta (medirFolga) */
+let qualidade = toque ? 1 : 2;
+cena.definirQualidade(qualidade);
 const audio = criarAudio();
 const musica = criarMusica(audio);
 audio.definirMudo(!prefs.efeitos);
@@ -109,6 +119,12 @@ let sel = null;
 function tocar(nome, p = {}) {
   const r = SONS[nome];
   if (r) audio.tocarReceita(r, p, { chave: nome, max: 3 });
+}
+
+/** O premio da jogada: uma frase so, e so uma por vez (a cauda da anterior se apaga). @param {import('./jogo/jogada.js').Classe} classe */
+function premiar(classe) {
+  audio.tocarReceita(SONS.jogada, { classe, giro: E.limpezas }, { chave: 'jogada', max: 8, grupo: 'premio' });
+  vibrar(vibracao(classe));
 }
 
 function salvarPartida() {
@@ -150,27 +166,23 @@ function carregarPartida() {
 /** Eventos da partida: cena, som, vibracao, recorde e save. @param {any[]|null} ev */
 function processar(ev) {
   if (!ev) return;
-  cena.eventos(ev);
+  const classe = classificar(ev);
+  cena.eventos(ev, classe, classe ? { tCombo: instanteCombo(classe, E.limpezas) } : {});
+  if (classe) premiar(classe);
   for (const e of ev) {
     switch (e.tipo) {
       case 'colocou':
         tocar('colocar', { n: e.cels.length });
-        vibrar(12);
+        if (!classe) vibrar(12);
         if (!tutorialVisto) { tutorialVisto = true; armazem.gravar('tutorial', true); }
         break;
-      case 'limpou':
-        if (e.seq) {
-          tocar('limpar', { k: e.k, seq: e.seq, dobro: e.dobro });
-          vibrar(e.k >= 2 ? [30, 40, 50] : 28);
-        }
-        break;
-      case 'sequencia': tocar('combo', { seq: e.seq }); break;
-      case 'perfeito': tocar('perfeito'); vibrar([40, 60, 40, 60, 90]); break;
-      case 'aviso': tocar('aviso'); break;
-      case 'estrela': tocar('estrela'); break;
-      case 'coletou': tocar('coletou'); vibrar([20, 30, 20]); break;
+      // o premio (linha, coluna, cruzamento, estrela, combo e tabuleiro limpo) ja tocou numa frase so
+      case 'quebrou': if (e.seq >= 3) tocar('quebrou'); break;
+      // com premio na mesma jogada, o aviso e a bandeja ficam quietos (um evento = um som)
+      case 'aviso': if (!classe) tocar('aviso'); break;
+      case 'estrela': if (!classe) tocar('estrela'); break;
       case 'girou': tocar('girar', { giro: E.jogadas }); break;
-      case 'bandeja': tocar('bandeja'); break;
+      case 'bandeja': if (!classe) tocar('bandeja'); break;
       case 'reviveu': tocar('reviver'); vibrar([30, 50, 30]); break;
       case 'fim':
         tocar(S.recordeNovo ? 'recorde' : 'fim');
@@ -260,7 +272,10 @@ function aplicarTextos() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(/** @type {HTMLElement} */ (el).dataset.t || '');
   $('btnPausa').title = T('bt.pausa');
   $('btnPausa').setAttribute('aria-label', T('bt.pausa'));
-  cena.definirRotulos({ combo: T('combo'), puro: T('puro'), perfeito: T('perfeito') });
+  cena.definirRotulos({
+    combo: T('combo'), puro: T('puro'), perfeito: T('perfeito'),
+    palavras: ['', T('combo1'), T('combo2'), T('combo3'), T('combo4'), T('combo5'), T('combo6'), T('combo7')],
+  });
   atualizarChaves();
 }
 
@@ -614,11 +629,31 @@ function posicionarPausa() {
   b.style.height = `${r.h}px`;
 }
 
+/** Quadros lentos seguidos: o aparelho nao aguenta o orcamento de agora. */
+let lentos = 0;
+let ultimoQuadro = 0;
+/** Baixa o orcamento das explosoes se os quadros passam de 24 ms com elas na tela (nunca sobe de volta). */
+function medirFolga() {
+  const agora = performance.now();
+  const dt = agora - ultimoQuadro;
+  ultimoQuadro = agora;
+  if (qualidade === 0 || dt > 250 || document.hidden) return;
+  if (!cena.ex.vivas) { lentos = Math.max(0, lentos - 1); return; }
+  lentos = dt > 24 ? lentos + 1 : Math.max(0, lentos - 0.5);
+  if (lentos >= 14) {
+    lentos = 0;
+    qualidade--;
+    cena.definirQualidade(qualidade);
+  }
+}
+
 function desenhar() {
   cena.desenhar(E, S);
+  if (!dep.filme) medirFolga();
   if (dep.debug) {
+    const q = cena.ex.quantos;
     $('debug').hidden = false;
-    $('debug').textContent = `fps ${laco.medidas.fps.toFixed(0)} | desenho ${laco.medidas.desenhoMs.toFixed(2)} ms | particulas ${cena.fx.quantas}`;
+    $('debug').textContent = `fps ${laco.medidas.fps.toFixed(0)} | desenho ${laco.medidas.desenhoMs.toFixed(2)} ms | qualidade ${qualidade} | cacos ${q.cacos} faiscas ${q.faiscas} efeitos ${q.efeitos}`;
   }
 }
 const laco = criarLaco({ passo, desenhar });
@@ -706,7 +741,18 @@ async function iniciar() {
       get jogou() { return jogou; }, get emAnuncio() { return emAnuncio; }, get anuncioNaTela() { return anuncioNaTela; },
       get pausaPortal() { return pausaPortal; },
       get menuAberto() { return menuAberto; }, get fimAberto() { return fimAberto; }, get lang() { return lang; },
-      get t() { return cena.t; },
+      get t() { return cena.t; }, get qualidade() { return qualidade; },
+      /** orcamento das explosoes (0..2) e menos movimento (provas) */
+      definirQualidade(q) { qualidade = q; cena.definirQualidade(q); },
+      /** joga de verdade a peca do slot na casa (demonstracao e provas); devolve a classe da jogada */
+      jogar(slot, gx, gy) {
+        const ev = colocar(E, slot, gx, gy);
+        processar(ev);
+        return classificar(ev);
+      },
+      /** redesenha a bandeja e o tabuleiro montados por fora (demonstracao) */
+      refazer() { cena.fixarPlacar(E.pontos); recalcular(); },
+      passo, desenhar, laco, novaPartida,
       /** jogada do bot na hora (roteiros) */
       bot() { const j = escolherJogada(E); if (j) processar(aplicarJogada(E, j)); return !!j; },
       /** forca o fim de jogo (roteiros): enche o tabuleiro e esvazia a bandeja menos uma peca que nao cabe */

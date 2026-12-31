@@ -164,7 +164,8 @@ test('textos nos tres idiomas (pt, en, es) com as mesmas chaves, e todo data-t e
 test('os sons que o jogo toca existem e cada receita roda num contexto falso', async () => {
   const { SONS } = await import('../src/som/galaxia.js');
   const usados = new Set([...main.matchAll(/tocar\('(\w+)'/g)].map((m) => m[1]));
-  assert.ok(usados.size >= 12);
+  assert.ok(usados.size >= 10);
+  assert.equal(typeof SONS.jogada, 'function');
   for (const n of usados) assert.equal(typeof SONS[n], 'function', n);
   // contexto falso: so conta os nos (a receita nao pode lancar e devolve a duracao)
   const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {}, setTargetAtTime() {}, cancelScheduledValues() {} });
@@ -172,7 +173,13 @@ test('os sons que o jogo toca existem e cada receita roda num contexto falso', a
   const ctx = { currentTime: 0, sampleRate: 8000, createOscillator: no, createGain: no, createBiquadFilter: no, createStereoPanner: no, createBufferSource: no,
     createBuffer: (c, n) => ({ getChannelData: () => new Float32Array(n) }) };
   for (const [nome, r] of Object.entries(SONS)) {
-    const dur = r({ ctx, destino: no() }, 0, { k: 3, seq: 6, n: 5, dobro: true, giro: 2 });
+    const classe = { id: 'x4', eixo: 'x', linhas: 2, colunas: 2, total: 4, degrau: 4, dobro: true, estrelas: 1, limpo: false, combo: 6, seguida: true, nivel: 5, pontos: 0, bonus: 0 };
+    const dur = r({ ctx, destino: no() }, 0, { classe, n: 5, giro: 2 });
     assert.ok(dur > 0 && dur < 6, `${nome}: ${dur}`);
   }
+});
+
+test('a demonstracao e os cenarios moram fora de src/ e nada do jogo os importa', () => {
+  for (const p of src) assert.ok(!/demo\//.test(semComentarios(ler(p))), rel(p));
+  assert.ok(!/demo/.test(html), 'o index.html nao carrega a demonstracao (quem injeta e o tools/servir.mjs)');
 });

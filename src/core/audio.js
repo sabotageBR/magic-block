@@ -13,7 +13,8 @@
 //   `voltarDoAnuncio()` devolve o mestre e retoma.
 // - `definirMudo` e o botao de som do jogador (o barramento); `definirMudoPlataforma` e o mute/unmute
 //   do portal (o mestre), por cima do mudo do jogador, que continua guardado por baixo.
-// - Polifonia: no maximo MAX_VOZES sons ao mesmo tempo e `max` por chave.
+// - Polifonia: no maximo MAX_VOZES sons ao mesmo tempo e `max` por chave; um `grupo` exclusivo (o premio
+//   da jogada) apaga o som anterior dele antes de tocar o novo (dois premios nunca empilham).
 // Contexto, janela e agendador injetaveis (testes no Node com contexto falso).
 
 import { bufferRuido } from '../som/receitas.js';
@@ -41,8 +42,89 @@ function impulsoReverb(ctx, dur = 2.6) {
   }
   return b;
 }
+/**
+ * Prende o no em dois canais. Sem isso ele vira mono quando so ha fontes mono ligadas, e a troca de canais no
+ * meio do som zera o estado dos filtros adiante: um estalo.
+ * @param {any} no
+ */
+export function estereo(no) {
+  try {
+    no.channelCount = 2;
+    no.channelCountMode = 'explicit';
+  } catch { /* fica como esta */ }
+  return no;
+}
+
+/**
+ * Monta o grafo do jogo num contexto (o AudioContext ao vivo ou o OfflineAudioContext das medidas de som):
+ * compressor -> mestre -> saida, com os barramentos de efeitos e de musica, o reverb e o eco.
+ * @param {any} ctx
+ * @param {{ mestre?: number, sfx?: number, musica?: number }} [g] ganhos iniciais
+ * @returns {{ mestre: any, sfx: any, musica: any }}
+ */
+export function montarGrafo(ctx, g = {}) {
+  const mestre = ctx.createGain();
+  mestre.gain.value = g.mestre ?? GANHOS.mestre;
+  mestre.connect(ctx.destination);
+  // compressor leve: segura os picos quando muita coisa toca junto
+  let entrada = mestre;
+  try {
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 12;
+    comp.ratio.value = 3;
+    comp.attack.value = 0.004;
+    comp.release.value = 0.2;
+    comp.connect(mestre);
+    entrada = comp;
+  } catch { /* sem compressor */ }
+  const sfx = estereo(ctx.createGain());
+  sfx.gain.value = g.sfx ?? GANHOS.sfx;
+  sfx.connect(entrada);
+  const musica = estereo(ctx.createGain());
+  musica.gain.value = g.musica ?? GANHOS.musica;
+  musica.connect(entrada);
+  // reverb e eco (opcionais: sem eles o som sai seco)
+  try {
+    const conv = ctx.createConvolver();
+    conv.buffer = impulsoReverb(ctx);
+    const retorno = ctx.createGain();
+    retorno.gain.value = 0.9;
+    conv.connect(retorno);
+    retorno.connect(entrada);
+    const envio = ctx.createGain();
+    envio.gain.value = GANHOS.reverb;
+    sfx.connect(envio);
+    envio.connect(conv);
+    const envioMus = ctx.createGain();
+    envioMus.gain.value = GANHOS.reverbMusica;
+    musica.connect(envioMus);
+    envioMus.connect(conv);
+  } catch { /* sem reverb */ }
+  try {
+    const eco = ctx.createDelay(1);
+    eco.delayTime.value = 0.27;
+    const volta = ctx.createGain();
+    volta.gain.value = 0.3;
+    const escuro = ctx.createBiquadFilter();
+    escuro.type = 'lowpass';
+    escuro.frequency.value = 2400;
+    const envioEco = ctx.createGain();
+    envioEco.gain.value = GANHOS.eco;
+    sfx.connect(envioEco);
+    envioEco.connect(eco);
+    eco.connect(escuro);
+    escuro.connect(volta);
+    volta.connect(eco);
+    escuro.connect(entrada);
+  } catch { /* sem eco */ }
+  return { mestre, sfx, musica };
+}
+
 /** Espera entre zerar o mestre e suspender o contexto no anuncio, ms. */
 const ESPERA_SUSPENDER = 80;
+/** Constante de tempo com que o som anterior de um grupo exclusivo se apaga, s. */
+const FADE_GRUPO = 0.07;
 /** Sons tocando juntos, no maximo. */
 const MAX_VOZES = 32;
 
@@ -51,6 +133,7 @@ const MAX_VOZES = 32;
  * @property {number} [atraso] s a partir de agora
  * @property {string} [chave] chave da polifonia (a categoria)
  * @property {number} [max] quantos da mesma chave ao mesmo tempo (padrao 4)
+ * @property {string} [grupo] grupo exclusivo: o som anterior do grupo se apaga em vez de empilhar
  */
 
 /**
@@ -84,6 +167,8 @@ export function criarAudio(opcoes = {}) {
   let agendados = 0;
   /** @type {{chave: string, fim: number}[]} */
   let tocando = [];
+  /** @type {Map<string, any>} o barramento do som que toca em cada grupo exclusivo */
+  const grupos = new Map();
 
   /** @type {(v: boolean) => void} */
   let resolverPronto = () => {};
@@ -118,61 +203,10 @@ export function criarAudio(opcoes = {}) {
     if (!C) { falhou = true; resolverPronto(false); return; }
     try {
       try { ctx = new C({ latencyHint: 'interactive' }); } catch { ctx = new C(); }
-      mestre = ctx.createGain();
-      mestre.gain.value = alvoMestre();
-      mestre.connect(ctx.destination);
-      // compressor leve: segura os picos quando muita coisa toca junto
-      let entrada = mestre;
-      try {
-        const comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -14;
-        comp.knee.value = 12;
-        comp.ratio.value = 3;
-        comp.attack.value = 0.004;
-        comp.release.value = 0.2;
-        comp.connect(mestre);
-        entrada = comp;
-      } catch { /* sem compressor */ }
-      sfx = ctx.createGain();
-      sfx.gain.value = alvoSfx();
-      sfx.connect(entrada);
-      musica = ctx.createGain();
-      musica.gain.value = alvoMusica();
-      musica.connect(entrada);
-      // reverb e eco (opcionais: sem eles o som sai seco)
-      try {
-        const conv = ctx.createConvolver();
-        conv.buffer = impulsoReverb(ctx);
-        const retorno = ctx.createGain();
-        retorno.gain.value = 0.9;
-        conv.connect(retorno);
-        retorno.connect(entrada);
-        const envio = ctx.createGain();
-        envio.gain.value = GANHOS.reverb;
-        sfx.connect(envio);
-        envio.connect(conv);
-        const envioMus = ctx.createGain();
-        envioMus.gain.value = GANHOS.reverbMusica;
-        musica.connect(envioMus);
-        envioMus.connect(conv);
-      } catch { /* sem reverb */ }
-      try {
-        const eco = ctx.createDelay(1);
-        eco.delayTime.value = 0.27;
-        const volta = ctx.createGain();
-        volta.gain.value = 0.3;
-        const escuro = ctx.createBiquadFilter();
-        escuro.type = 'lowpass';
-        escuro.frequency.value = 2400;
-        const envioEco = ctx.createGain();
-        envioEco.gain.value = GANHOS.eco;
-        sfx.connect(envioEco);
-        envioEco.connect(eco);
-        eco.connect(escuro);
-        escuro.connect(volta);
-        volta.connect(eco);
-        escuro.connect(entrada);
-      } catch { /* sem eco */ }
+      const grafo = montarGrafo(ctx, { mestre: alvoMestre(), sfx: alvoSfx(), musica: alvoMusica() });
+      mestre = grafo.mestre;
+      sfx = grafo.sfx;
+      musica = grafo.musica;
       ruidoBuf = bufferRuido(ctx);
     } catch {
       ctx = null;
@@ -261,7 +295,16 @@ export function criarAudio(opcoes = {}) {
       const t0 = ctx.currentTime + (op.atraso || 0) + 0.005;
       if (!reservar(op.chave || 'receita', t0 + 0.08, op.max || 4)) return 0;
       try {
-        const dur = receita({ ctx, destino: sfx, ruido: ruidoBuf }, t0, p) || 0;
+        let destino = sfx;
+        if (op.grupo) {
+          // um premio por vez: a cauda do anterior sai em FADE_GRUPO e o novo entra limpo
+          const antes = grupos.get(op.grupo);
+          if (antes) levar(antes.gain, 0, FADE_GRUPO);
+          destino = ctx.createGain();
+          destino.connect(sfx);
+          grupos.set(op.grupo, destino);
+        }
+        const dur = receita({ ctx, destino, ruido: ruidoBuf }, t0, p) || 0;
         // a reserva fica com a duracao de verdade
         tocando[tocando.length - 1].fim = t0 + Math.max(0.05, dur);
         agendados++;

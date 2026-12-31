@@ -1,0 +1,25 @@
+Medida de 2026-11-22 14:41 (Chrome headless com GPU, M3 Max, carga da maquina ~35), antes dos cortes finais de luz e
+das camadas de tela cheia na qualidade 0 (o codigo final desenha o mesmo ou menos). O desempenho.json ao lado e a
+medida do codigo final, com a carga da maquina anotada (outros agentes rodavam Chromes ao mesmo tempo).
+
+celular 390x844@2 freado 4x    h1         60.1 fps  p95 18 ms  pior 19.1 ms  desenho 1.02 ms  particulas 52  qualidade 1
+celular 390x844@2 freado 4x    h4         60.1 fps  p95 17.8 ms  pior 18.6 ms  desenho 1.18 ms  particulas 245  qualidade 1
+celular 390x844@2 freado 4x    v4         60 fps  p95 17.6 ms  pior 18 ms  desenho 1.31 ms  particulas 244  qualidade 1
+celular 390x844@2 freado 4x    x4         60.1 fps  p95 18 ms  pior 18.5 ms  desenho 1.02 ms  particulas 217  qualidade 1
+celular 390x844@2 freado 4x    limpo-x    60.2 fps  p95 18.1 ms  pior 18.8 ms  desenho 1.42 ms  particulas 244  qualidade 1
+celular 390x844@2 freado 4x    combo8-x4  60 fps  p95 17.6 ms  pior 18.1 ms  desenho 1.59 ms  particulas 237  qualidade 1
+celular 390x844@2 freado 4x    combo12    60 fps  p95 17.7 ms  pior 17.9 ms  desenho 1.09 ms  particulas 74  qualidade 1
+celular 390x844@2 freado 6x    h1         60.6 fps  p95 18.1 ms  pior 19.1 ms  desenho 1.59 ms  particulas 52  qualidade 1
+celular 390x844@2 freado 6x    h4         60.1 fps  p95 18.6 ms  pior 19.4 ms  desenho 2.08 ms  particulas 245  qualidade 1
+celular 390x844@2 freado 6x    v4         60.1 fps  p95 18.3 ms  pior 19.1 ms  desenho 2.14 ms  particulas 244  qualidade 1
+celular 390x844@2 freado 6x    x4         60.3 fps  p95 18.2 ms  pior 19.4 ms  desenho 1.9 ms  particulas 217  qualidade 1
+celular 390x844@2 freado 6x    limpo-x    57.2 fps  p95 23.3 ms  pior 27.6 ms  desenho 2.33 ms  particulas 244  qualidade 1
+celular 390x844@2 freado 6x    combo8-x4  58.9 fps  p95 20.7 ms  pior 22.3 ms  desenho 2.44 ms  particulas 237  qualidade 1
+celular 390x844@2 freado 6x    combo12    58.2 fps  p95 22.2 ms  pior 25.4 ms  desenho 2.04 ms  particulas 74  qualidade 1
+computador 1280x720            h1         60 fps  p95 18 ms  pior 18.6 ms  desenho 0.26 ms  particulas 71  qualidade 2
+computador 1280x720            h4         60 fps  p95 17.8 ms  pior 18.2 ms  desenho 0.36 ms  particulas 371  qualidade 2
+computador 1280x720            v4         60 fps  p95 17.9 ms  pior 18.1 ms  desenho 0.34 ms  particulas 369  qualidade 2
+computador 1280x720            x4         60 fps  p95 18 ms  pior 18.4 ms  desenho 0.32 ms  particulas 284  qualidade 2
+computador 1280x720            limpo-x    60 fps  p95 18 ms  pior 18.2 ms  desenho 0.36 ms  particulas 338  qualidade 2
+computador 1280x720            combo8-x4  60 fps  p95 17.6 ms  pior 18.1 ms  desenho 0.36 ms  particulas 314  qualidade 2
+computador 1280x720            combo12    60 fps  p95 17.9 ms  pior 18.4 ms  desenho 0.35 ms  particulas 105  qualidade 2

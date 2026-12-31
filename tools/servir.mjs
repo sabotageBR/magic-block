@@ -5,6 +5,8 @@
 // Uso direto: node tools/servir.mjs [porta] [--lan]
 //   porta padrao 5420, so 127.0.0.1; com --lan escuta em 0.0.0.0 e mostra o endereco
 //   para abrir no celular pela mesma Wi-Fi.
+// Demonstracao: /?demo=som abre o jogo com o painel de demo/som.js (ouvir e ver cada jogada). O script e
+// injetado aqui, no servidor local: o index.html e as builds dos portais nao tem nada dela.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { networkInterfaces } from 'node:os';
@@ -26,7 +28,8 @@ const TIPOS = {
 export function servir(porta, host = '127.0.0.1', raiz = RAIZ) {
   const srv = createServer(async (req, res) => {
     try {
-      const caminho = decodeURIComponent(new URL(req.url || '/', 'http://x').pathname);
+      const url = new URL(req.url || '/', 'http://x');
+      const caminho = decodeURIComponent(url.pathname);
       let base = resolve(raiz);
       let rel = caminho;
       if (caminho.startsWith('/sdk/')) {
@@ -36,7 +39,11 @@ export function servir(porta, host = '127.0.0.1', raiz = RAIZ) {
       let arq = normalize(join(base, rel));
       if (arq !== base && !arq.startsWith(base + sep)) throw new Error('fora');
       if ((await stat(arq)).isDirectory()) arq = join(arq, 'index.html');
-      const corpo = await readFile(arq);
+      /** @type {Buffer|string} */
+      let corpo = await readFile(arq);
+      if (url.searchParams.get('demo') === 'som' && arq === join(resolve(RAIZ), 'index.html')) {
+        corpo = corpo.toString('utf8').replace('</body>', '<script type="module" src="/demo/som.js"></script>\n</body>');
+      }
       res.writeHead(200, { 'content-type': TIPOS[/** @type {keyof typeof TIPOS} */ (extname(arq))] || 'application/octet-stream', 'cache-control': 'no-store' });
       res.end(corpo);
     } catch {
